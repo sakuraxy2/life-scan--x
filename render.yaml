@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sakuraxy-life-scan-x
+    env: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: CHATBOT_IDENTITY_SECRET
+        sync: false

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sakuraxy &ndash; Life Scan X</title>
+  <meta
+    name="description"
+    content="Sakuraxy Life Scan X is an emergency medical access platform for student records, parent contact workflows, QR lookup, and emergency guidance."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="bg-orb orb-one"></div>
+    <div class="bg-orb orb-two"></div>
+    <div class="bg-grid"></div>
+    <div id="dnaBackground" class="dna-background" aria-hidden="true"></div>
+    <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a href="#home" class="brand" aria-label="Sakuraxy home">
+        <span class="brand-mark">S</span>
+        <span class="brand-text">
+          <strong>Sakuraxy</strong>
+          <small>Life Scan X</small>
+        </span>
+      </a>
+
+      <button id="menuToggle" class="menu-toggle" aria-label="Open navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="mainNav" class="main-nav">
+        <a href="#home">Home</a>
+        <a href="#request">Student Request</a>
+        <a href="#student-login">Student Login</a>
+        <a href="#admin">Admin</a>
+        <a href="#qr-system">QR System</a>
+        <a href="#emergency">Emergency</a>
+        <a href="#chatbot">AI Chatbot</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home" class="hero section">
+        <div class="hero-copy reveal">
+          <span class="eyebrow">Emergency-ready school health intelligence</span>
+          <h1>Sakuraxy &ndash; Life Scan X</h1>
+          <p class="tagline">Instant Medical Access. Saving Lives.</p>
+          <p class="hero-description">
+            Sakuraxy gives teachers, nurses, and first responders instant access to student medical
+            details in an emergency. One secure QR scan surfaces blood group, emergency contacts, and
+            critical medical conditions when every second matters.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" href="#request">Start Student Request</a>
+            <a class="button button-secondary emergency-link" href="tel:112">Call 112 Now</a>
+          </div>
+
+          <div class="hero-metrics">
+            <article class="glass-card metric-card">
+              <strong>7 sec</strong>
+              <span>Average record access flow</span>
+            </article>
+            <article class="glass-card metric-card">
+              <strong>QR + AI</strong>
+              <span>Emergency scanning and guided support</span>
+            </article>
+            <article class="glass-card metric-card">
+              <strong>Emergency Contacts</strong>
+              <span>Immediate reach-out options for caregivers</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="glass-card visual-panel">
+            <div class="visual-topline">
+              <span class="status-dot"></span>
+              <span>Live medical access dashboard</span>
+            </div>
+            <div class="logo-wrap">
+              <img src="life-scan-x-artwork.png" alt="Life Scan X brand artwork" onerror="this.onerror=null;this.src='sakuraxy.png.png';">
+            </div>
+            <div class="visual-stack">
+              <div class="mini-card priority-card">
+                <span>Priority Patient</span>
+                <strong id="priorityPatientName">No priority patient set</strong>
+                <small id="priorityPatientDetails">Owner can pin a high-risk student for instant emergency focus.</small>
+              </div>
+              <div class="mini-card">
+                <span>Emergency workflow</span>
+                <strong>Scan QR -> View record -> Inform contacts</strong>
+                <small>Built for schools, clinics, and crisis response.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section response-strip-section">
+        <div class="glass-card response-strip reveal">
+          <div class="response-strip-copy">
+            <span class="eyebrow">Emergency Quick Access</span>
+            <h2>Use one screen for call, lookup, and response.</h2>
+            <p>Built so teachers, nurses, and support staff can reach the right record and the right emergency contact fast without digging through menus.</p>
+          </div>
+
+          <div class="response-strip-actions">
+            <a class="button button-secondary" href="tel:112">Call 112</a>
+            <a class="button button-ghost" href="tel:8007545811">Call Support</a>
+            <a class="button button-ghost" href="#qr-system">Open QR Tools</a>
+            <a class="button button-ghost" href="#emergency">Open Emergency Mode</a>
+            <button class="button button-ghost" id="copySupportBtn" type="button">Copy Support No.</button>
+          </div>
+
+          <form id="heroLookupForm" class="hero-lookup-form">
+            <label class="hero-lookup-field">
+              <span>Quick Lookup</span>
+              <input type="text" id="heroLookupInput" placeholder="Enter student ID, student name, or emergency phone number">
+            </label>
+            <button class="button button-primary" type="submit">Find Student</button>
+          </form>
+
+          <p id="heroLookupStatus" class="form-status">Use student ID, student name, personal phone, emergency no. 1, or emergency no. 2 for urgent lookup.</p>
+        </div>
+      </section>
+
+      <section id="request" class="section">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Student onboarding</span>
+          <h2>Student Request Form</h2>
+          <p>
+            Parents or school staff can submit a new medical profile request here. Approved requests
+            are promoted into the student database and become login-ready.
+          </p>
+        </div>
+
+        <div class="glass-card form-card reveal">
+          <form id="requestForm" class="smart-form">
+            <div class="form-grid">
+              <label>
+                <span>Name</span>
+                <input type="text" id="studentName" name="name" placeholder="Enter student name" required>
+              </label>
+
+              <label>
+                <span>Class</span>
+                <select id="studentClass" name="class" required>
+                  <option value="">Select class</option>
+                  <option value="1">Class 1</option>
+                  <option value="2">Class 2</option>
+                  <option value="3">Class 3</option>
+                  <option value="4">Class 4</option>
+                  <option value="5">Class 5</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                  <option value="11">Class 11</option>
+                  <option value="12">Class 12</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Blood Group</span>
+                <select id="bloodGroup" name="bloodGroup" required>
+                  <option value="">Select blood group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </label>
+
+              <label class="full-width">
+                <span>Condition</span>
+                <textarea id="medicalCondition" name="condition" rows="4" placeholder="Describe medical condition, allergies, inhaler needs, seizure history, etc." required></textarea>
+              </label>
+
+              <label>
+                <span>Personal Phone No.</span>
+                <input type="tel" id="personalPhone" name="personalPhone" placeholder="Enter student phone number">
+              </label>
+
+              <label class="full-width">
+                <span>Address</span>
+                <textarea id="studentAddress" name="address" rows="3" placeholder="Enter full home address" required></textarea>
+              </label>
+
+              <label>
+                <span>Father Name</span>
+                <input type="text" id="fatherName" name="fatherName" placeholder="Enter father name" required>
+              </label>
+
+              <label>
+                <span>Emergency No. 1</span>
+                <input type="tel" id="fatherPhone" name="fatherPhone" placeholder="Enter emergency contact no. 1" required>
+              </label>
+
+              <label>
+                <span>Mother Name</span>
+                <input type="text" id="motherName" name="motherName" placeholder="Enter mother name" required>
+              </label>
+
+              <label>
+                <span>Emergency No. 2</span>
+                <input type="tel" id="motherPhone" name="motherPhone" placeholder="Enter emergency contact no. 2" required>
+              </label>
+
+              <label class="full-width">
+                <span>Password</span>
+                <input type="password" id="studentPasswordCreate" name="password" required>
+              </label>
+            </div>
+
+            <div class="form-footer">
+              <p id="requestStatus" class="form-status">New requests are stored in Firebase, with local fallback available if cloud sync is unavailable.</p>
+              <button class="button button-primary" type="submit">Submit Request</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="student-login" class="section dual-section">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Self-service access</span>
+          <h2>Student Login</h2>
+          <p>Approved students can log in with their Sakuraxy ID and password to view emergency-ready medical information.</p>
+        </div>
+
+        <div class="dual-grid">
+          <div class="glass-card reveal">
+            <form id="studentLoginForm" class="smart-form compact-form">
+              <label>
+                <span>Student ID</span>
+                <input type="text" id="studentLoginId" placeholder="Example: SKX-1042" required>
+              </label>
+              <label>
+                <span>Password</span>
+                <input type="password" id="studentLoginPassword" required>
+              </label>
+              <button class="button button-primary" type="submit">Access Medical Profile</button>
+              <p id="studentLoginStatus" class="form-status">Your approved ID is issued by the admin after request approval.</p>
+            </form>
+          </div>
+
+          <div class="glass-card reveal" id="studentProfileCard">
+            <div class="panel-header">
+              <h3>Medical Profile</h3>
+              <span class="pill">Student View</span>
+            </div>
+            <div id="studentProfileOutput" class="empty-state">
+              Log in to see blood group, medical condition, and emergency contact details.
+            </div>
+            <div id="studentEditPanel" class="student-edit-panel hidden">
+              <div class="panel-header">
+                <h3>Edit My Data</h3>
+                <span class="pill pill-accent">Self Update</span>
+              </div>
+              <form id="studentEditForm" class="smart-form compact-form">
+                <input type="hidden" id="studentEditId">
+                <div class="form-grid">
+                  <label>
+                    <span>Name</span>
+                    <input type="text" id="studentEditName" required>
+                  </label>
+
+                  <label>
+                    <span>Class</span>
+                    <select id="studentEditClass" required>
+                      <option value="">Select class</option>
+                      <option value="1">Class 1</option>
+                      <option value="2">Class 2</option>
+                      <option value="3">Class 3</option>
+                      <option value="4">Class 4</option>
+                      <option value="5">Class 5</option>
+                      <option value="6">Class 6</option>
+                      <option value="7">Class 7</option>
+                      <option value="8">Class 8</option>
+                      <option value="9">Class 9</option>
+                      <option value="10">Class 10</option>
+                      <option value="11">Class 11</option>
+                      <option value="12">Class 12</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Blood Group</span>
+                    <select id="studentEditBloodGroup" required>
+                      <option value="">Select blood group</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                    </select>
+                  </label>
+
+                  <label class="full-width">
+                    <span>Condition</span>
+                    <textarea id="studentEditCondition" rows="3" required></textarea>
+                  </label>
+
+                  <label>
+                    <span>Personal Phone No.</span>
+                    <input type="tel" id="studentEditPersonalPhone">
+                  </label>
+
+                  <label class="full-width">
+                    <span>Address</span>
+                    <textarea id="studentEditAddress" rows="3" required></textarea>
+                  </label>
+
+                  <label>
+                    <span>Father Name</span>
+                    <input type="text" id="studentEditFatherName" required>
+                  </label>
+
+                  <label>
+                    <span>Emergency No. 1</span>
+                    <input type="tel" id="studentEditFatherPhone" required>
+                  </label>
+
+                  <label>
+                    <span>Mother Name</span>
+                    <input type="text" id="studentEditMotherName" required>
+                  </label>
+
+                  <label>
+                    <span>Emergency No. 2</span>
+                    <input type="tel" id="studentEditMotherPhone" required>
+                  </label>
+                </div>
+
+                <div class="form-footer">
+                  <p id="studentEditStatus" class="form-status">Login to update your approved student record.</p>
+                  <button class="button button-primary" type="submit">Save My Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin" class="section">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Protected operations</span>
+          <h2>Admin / Owner Dashboard</h2>
+          <p>Only authenticated admins or owners can review incoming requests, approve or reject profiles, and access the student database.</p>
+        </div>
+
+        <div class="dual-grid admin-grid">
+          <div class="glass-card reveal admin-login-card">
+            <div class="panel-header">
+              <h3>Admin / Owner Login</h3>
+              <span class="pill pill-accent">Role Auth</span>
+            </div>
+            <form id="adminLoginForm" class="smart-form compact-form">
+              <label>
+                <span>Access Role</span>
+                <select id="adminRole" required>
+                  <option value="admin">Admin</option>
+                  <option value="owner">Owner</option>
+                </select>
+              </label>
+              <label>
+                <span>Username</span>
+                <input type="text" id="adminUsername" required>
+              </label>
+              <label>
+                <span>Password</span>
+                <input type="password" id="adminPassword" required>
+              </label>
+              <div class="inline-actions">
+                <button class="button button-primary" type="submit">Login to Dashboard</button>
+                <button class="button button-ghost" id="adminLogoutBtn" type="button">Logout</button>
+              </div>
+              <p id="adminStatus" class="form-status">Authorized access only.</p>
+            </form>
+          </div>
+
+          <div class="glass-card reveal admin-summary-card">
+            <div class="panel-header">
+              <h3>Platform Snapshot</h3>
+              <span class="pill">Realtime</span>
+            </div>
+            <div id="adminSummary" class="summary-grid">
+              <article class="summary-item">
+                <strong id="pendingCount">0</strong>
+                <span>Pending requests</span>
+              </article>
+              <article class="summary-item">
+                <strong id="approvedCount">0</strong>
+                <span>Approved students</span>
+              </article>
+              <article class="summary-item">
+                <strong id="firebaseMode">Local</strong>
+                <span>Storage mode</span>
+              </article>
+              <article class="summary-item">
+                <strong id="prioritySummaryName">None</strong>
+                <span>Priority patient</span>
+              </article>
+              <article class="summary-item">
+                <strong id="currentAccessRole">Guest</strong>
+                <span>Access level</span>
+              </article>
+            </div>
+            <div id="ownerTools" class="owner-tools hidden">
+              <div class="inline-actions">
+                <button class="button button-primary" id="ownerExportBtn" type="button">Export Excel (.csv)</button>
+                <button class="button button-ghost" id="openPriorityBtn" type="button">Open Priority Record</button>
+                <button class="button button-ghost" id="clearPriorityBtn" type="button">Clear Priority Patient</button>
+              </div>
+              <div class="owner-import-box">
+                <label class="owner-import-field">
+                  <span>Google Sheet Import URL</span>
+                  <input type="url" id="sheetImportUrl" placeholder="Paste the Google Sheet link here">
+                </label>
+                <div class="inline-actions">
+                  <button class="button button-primary" id="importSheetBtn" type="button">Import Directly To Database</button>
+                </div>
+                <p id="sheetImportStatus" class="form-status">Owner can import Google Sheet rows directly into approved students without request approval.</p>
+              </div>
+              <p id="ownerToolsStatus" class="form-status">Owner-only tools unlock after owner login.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="adminDashboard" class="admin-dashboard locked">
+          <div class="dashboard-lock glass-card">
+            <h3>Admin access required</h3>
+            <p>Login above to view student requests, approve entries, and access the protected database panels.</p>
+          </div>
+
+          <div class="dashboard-panels">
+            <div class="glass-card reveal">
+              <div class="panel-header">
+                <h3>Student Requests</h3>
+                <span class="pill">Approve or reject</span>
+              </div>
+              <div class="dashboard-toolbar">
+                <input type="search" id="requestsSearchInput" placeholder="Search requests by name, request ID, or phone">
+                <select id="requestsStatusFilter">
+                  <option value="all">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+              <p id="requestsResultsMeta" class="form-status">Request results will appear here.</p>
+              <div id="requestsList" class="card-list empty-state">
+                No requests yet.
+              </div>
+              <div class="pagination-bar">
+                <button class="button button-ghost" id="requestsPrevBtn" type="button">Previous</button>
+                <span id="requestsPageInfo" class="pagination-info">Page 1 of 1</span>
+                <button class="button button-ghost" id="requestsNextBtn" type="button">Next</button>
+              </div>
+            </div>
+
+            <div class="glass-card reveal">
+              <div class="panel-header">
+                <h3>Student Database</h3>
+                <span class="pill">Protected</span>
+              </div>
+              <div class="dashboard-toolbar dashboard-toolbar-wide">
+                <input type="search" id="studentsSearchInput" placeholder="Search by ID, name, emergency phone, address, or condition">
+                <select id="studentsClassFilter">
+                  <option value="all">All classes</option>
+                  <option value="1">Class 1</option>
+                  <option value="2">Class 2</option>
+                  <option value="3">Class 3</option>
+                  <option value="4">Class 4</option>
+                  <option value="5">Class 5</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                  <option value="11">Class 11</option>
+                  <option value="12">Class 12</option>
+                </select>
+                <select id="studentsBloodFilter">
+                  <option value="all">All blood groups</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+                <select id="studentsPageSize">
+                  <option value="12">12 per page</option>
+                  <option value="24">24 per page</option>
+                  <option value="48">48 per page</option>
+                </select>
+                <button class="button button-ghost" id="clearStudentFiltersBtn" type="button">Clear Filters</button>
+              </div>
+              <p id="studentsResultsMeta" class="form-status">Student results will appear here.</p>
+              <div id="studentsList" class="card-list empty-state">
+                Login to load the student database.
+              </div>
+              <div class="pagination-bar">
+                <button class="button button-ghost" id="studentsPrevBtn" type="button">Previous</button>
+                <span id="studentsPageInfo" class="pagination-info">Page 1 of 1</span>
+                <button class="button button-ghost" id="studentsNextBtn" type="button">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="qr-system" class="section dual-section">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Scan-driven access</span>
+          <h2>QR System</h2>
+          <p>Generate QR codes for approved students and scan them instantly to retrieve medical data in emergencies.</p>
+        </div>
+
+        <div class="dual-grid">
+          <div class="glass-card reveal">
+            <div class="panel-header">
+              <h3>Generate QR Code</h3>
+              <span class="pill">JavaScript QR</span>
+            </div>
+            <div class="smart-form compact-form">
+              <label>
+                <span>Student ID</span>
+                <input type="text" id="qrStudentId" placeholder="Enter approved student ID">
+              </label>
+              <button class="button button-primary" id="generateQrBtn" type="button">Generate QR</button>
+              <p class="form-status">Use an approved ID such as <code>SKX-1042</code>. The QR stores the student identifier for quick lookup.</p>
+            </div>
+            <div class="qr-output">
+              <div id="qrCodeBox" class="qr-box"></div>
+              <p id="qrCodeText" class="form-status">QR preview will appear here.</p>
+            </div>
+          </div>
+
+          <div class="glass-card reveal">
+            <div class="panel-header">
+              <h3>Scan QR Code</h3>
+              <span class="pill">html5-qrcode</span>
+            </div>
+            <div class="inline-actions">
+              <button class="button button-primary" id="startScannerBtn" type="button">Start Scanner</button>
+              <button class="button button-ghost" id="stopScannerBtn" type="button">Stop Scanner</button>
+            </div>
+            <p class="form-status">Camera scanning may require running the site from <code>localhost</code> instead of opening the file directly in some browsers.</p>
+            <div id="qrReader" class="qr-reader"></div>
+            <div id="scanResult" class="scan-result empty-state">
+              Scan a QR code to look up the student record.
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card reveal lookup-card">
+          <div class="panel-header">
+            <h3>Manual Emergency Lookup</h3>
+            <span class="pill">Fallback Search</span>
+          </div>
+          <div class="lookup-grid">
+            <form id="lookupForm" class="smart-form compact-form">
+              <label>
+                <span>Student ID / Emergency Phone</span>
+                <input type="text" id="lookupInput" placeholder="Example: SKX-1042, Aadhya Sharma, or 9876543210">
+              </label>
+              <div class="inline-actions">
+                <button class="button button-primary" type="submit">Search Record</button>
+                <button class="button button-ghost" id="clearLookupBtn" type="button">Clear</button>
+              </div>
+              <p class="form-status">Use this when the camera is unavailable, the QR is damaged, or you only have an emergency contact number.</p>
+            </form>
+
+            <div id="lookupResult" class="lookup-result empty-state">
+              Search results will appear here with emergency-ready actions.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="emergency" class="section">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Rapid response</span>
+          <h2>Emergency Mode</h2>
+          <p>Designed for immediate action: one big emergency trigger, fast contact access, and first-response guidance for common crises.</p>
+        </div>
+
+        <div class="glass-card emergency-card reveal">
+          <div class="emergency-layout">
+            <div class="emergency-action-stack">
+              <div class="emergency-action">
+                <button id="panicButton" class="panic-button" type="button">Call 112</button>
+                <p>Tap once to open the emergency dialer on supported devices.</p>
+              </div>
+
+              <div class="glass-subcard emergency-record-card">
+                <div class="panel-header">
+                  <h3>Active Incident Card</h3>
+                  <span class="pill pill-accent">Live</span>
+                </div>
+                <div id="emergencyRecordOutput" class="empty-state">
+                  Scan a QR, search a student, or open a profile to pin the active incident record here.
+                </div>
+              </div>
+
+              <div class="glass-subcard incident-console-card" id="incidentConsole">
+                <div class="panel-header">
+                  <h3>Incident Console</h3>
+                  <span id="incidentStatusBadge" class="pill">Standby</span>
+                </div>
+                <p id="incidentMeta" class="form-status">No active student selected yet. Scan, search, or open a record to begin.</p>
+                <div class="card-actions incident-actions">
+                  <button class="action-btn action-neutral" data-incident-status="observation" type="button">Under Observation</button>
+                  <button class="action-btn action-support" data-incident-status="stable" type="button">Mark Stable</button>
+                  <button class="action-btn action-neutral" data-incident-status="pickup" type="button">Need Parent Pickup</button>
+                  <button class="action-btn action-critical" data-incident-status="critical" type="button">Critical / Call 112</button>
+                </div>
+              </div>
+
+              <div class="glass-subcard checklist-card">
+                <div class="panel-header">
+                  <h3>Responder Checklist</h3>
+                  <button class="button button-ghost button-small" id="resetChecklistBtn" type="button">Reset</button>
+                </div>
+                <div class="checklist-items">
+                  <label class="check-item"><input type="checkbox" class="response-check" data-check="sceneSafety"> Confirm scene safety</label>
+                  <label class="check-item"><input type="checkbox" class="response-check" data-check="breathing"> Check breathing and consciousness</label>
+                  <label class="check-item"><input type="checkbox" class="response-check" data-check="recordAccess"> Scan QR or search student record</label>
+                  <label class="check-item"><input type="checkbox" class="response-check" data-check="medication"> Give prescribed aid or medicine if available</label>
+                  <label class="check-item"><input type="checkbox" class="response-check" data-check="parentAlert"> Inform parents and support desk</label>
+                  <label class="check-item"><input type="checkbox" class="response-check" data-check="handover"> Prepare handover notes for doctor or parent</label>
+                </div>
+                <label class="incident-notes-field">
+                  <span>Responder Notes</span>
+                  <textarea id="incidentNotes" rows="4" placeholder="Add what happened, when it started, medicine given, and what parents or staff were told."></textarea>
+                </label>
+                <div class="inline-actions">
+                  <button class="button button-primary" id="saveIncidentBtn" type="button">Save Incident Log</button>
+                </div>
+                <p id="incidentSaveStatus" class="form-status">Checklist progress can be saved to the database for the active student.</p>
+              </div>
+            </div>
+
+            <div class="tips-grid">
+              <article class="tip-card">
+                <h3>Asthma</h3>
+                <p>Help the student sit upright, loosen tight clothing, and use the inhaler immediately.</p>
+              </article>
+              <article class="tip-card">
+                <h3>Fainting</h3>
+                <p>Lay the person flat, raise the legs slightly, and keep the airway clear.</p>
+              </article>
+              <article class="tip-card">
+                <h3>Burn</h3>
+                <p>Cool the burn with running water for at least 10 minutes and avoid applying creams.</p>
+              </article>
+              <article class="tip-card">
+                <h3>Allergy</h3>
+                <p>Remove the allergen if known, monitor breathing, and use prescribed emergency medication.</p>
+              </article>
+              <article class="tip-card">
+                <h3>Seizure</h3>
+                <p>Clear nearby objects, turn the student to the side after convulsions, and do not restrain them.</p>
+              </article>
+              <article class="tip-card support-tip-card">
+                <h3>Support Desk</h3>
+                <p>Owner: RUDRA PARDESHI</p>
+                <p>Emergency support: 8007545811</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="chatbot" class="section">
+        <div class="section-heading reveal">
+          <span class="eyebrow">AI assistance</span>
+          <h2>Emergency AI Chatbot</h2>
+          <p>A lightweight emergency helper with predefined responses for quick first-aid guidance and parent-contact reminders.</p>
+        </div>
+
+        <div class="glass-card chatbot-card reveal">
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+          <div class="quick-prompts">
+            <button class="quick-chip" data-prompt="Asthma attack help">Asthma</button>
+            <button class="quick-chip" data-prompt="What to do if a student faints?">Fainting</button>
+            <button class="quick-chip" data-prompt="Burn first aid steps">Burn</button>
+            <button class="quick-chip" data-prompt="Seizure emergency help">Seizure</button>
+            <button class="quick-chip" data-prompt="How do I inform parents quickly?">Inform parents</button>
+          </div>
+
+          <div class="chatbot-toolbar">
+            <button class="button button-ghost" id="openChatbaseBtn" type="button">Open Live Agent</button>
+            <p class="form-status">The live emergency agent loads as a floating Chatbase assistant when internet is available.</p>
+          </div>
+
+          <form id="chatForm" class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Ask the emergency assistant..." autocomplete="off">
+            <button class="button button-primary" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Owner: RUDRA PARDESHI</p>
+      <p>Support No.: <a href="tel:8007545811">8007545811</a></p>
+      <p>Built for polished startup-style emergency access with Firebase-powered student records and QR tools.</p>
+    </footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="HoZkogKWqqb4R_vFMh3xW";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
